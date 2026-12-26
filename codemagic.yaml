@@ -1,0 +1,34 @@
+
+workflows:
+  ios-build:
+    name: Minus34 iOS Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Download and extract project
+        script: |
+          curl -L --fail "https://github.com/ulyan6036-sketch/-34-/releases/download/Relis/Minus34-GitHub-Actions-Builder-FIXED.zip" -o project.zip
+          unzip -q project.zip
+
+      - name: Build iOS app
+        script: |
+          xcodebuild \
+            -project Minus34-iOS-Project/Minus34Mobile.xcodeproj \
+            -scheme Minus34Mobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Minus34Mobile.app Payload/
+          zip -qr Minus34.ipa Payload
+
+    artifacts:
+      - Minus34.ipa
