@@ -1,0 +1,26 @@
+
+workflows:
+  ios-build:
+    name: Minus34 iOS Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: ""
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned app
+        script: |
+          xcodebuild -project Minus34-iOS-Project/Minus34Mobile.xcodeproj \
+            -scheme Minus34Mobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Minus34Mobile.app Payload/
+          zip -qr Minus34.ipa Payload
+    artifacts:
+      - Minus34.ipa
